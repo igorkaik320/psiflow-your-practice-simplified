@@ -14,7 +14,306 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      agendamentos: {
+        Row: {
+          created_at: string
+          data_fim: string
+          data_inicio: string
+          duracao: number
+          frequencia_recorrencia: string | null
+          id: string
+          modalidade: string
+          observacoes: string | null
+          paciente_id: string | null
+          psicologo_id: string
+          recorrencia_grupo: string | null
+          recorrente: boolean
+          status: string
+          updated_at: string
+          valor: number | null
+        }
+        Insert: {
+          created_at?: string
+          data_fim: string
+          data_inicio: string
+          duracao?: number
+          frequencia_recorrencia?: string | null
+          id?: string
+          modalidade?: string
+          observacoes?: string | null
+          paciente_id?: string | null
+          psicologo_id: string
+          recorrencia_grupo?: string | null
+          recorrente?: boolean
+          status?: string
+          updated_at?: string
+          valor?: number | null
+        }
+        Update: {
+          created_at?: string
+          data_fim?: string
+          data_inicio?: string
+          duracao?: number
+          frequencia_recorrencia?: string | null
+          id?: string
+          modalidade?: string
+          observacoes?: string | null
+          paciente_id?: string | null
+          psicologo_id?: string
+          recorrencia_grupo?: string | null
+          recorrente?: boolean
+          status?: string
+          updated_at?: string
+          valor?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agendamentos_paciente_id_fkey"
+            columns: ["paciente_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evolucoes: {
+        Row: {
+          arquivo_url: string | null
+          conteudo: string
+          created_at: string
+          data_sessao: string
+          duracao: number
+          humor: number | null
+          id: string
+          intervencoes: string | null
+          modalidade: string
+          numero_sessao: number | null
+          observacoes_proxima: string | null
+          paciente_id: string
+          psicologo_id: string
+          tarefas: string | null
+          updated_at: string
+        }
+        Insert: {
+          arquivo_url?: string | null
+          conteudo?: string
+          created_at?: string
+          data_sessao: string
+          duracao?: number
+          humor?: number | null
+          id?: string
+          intervencoes?: string | null
+          modalidade?: string
+          numero_sessao?: number | null
+          observacoes_proxima?: string | null
+          paciente_id: string
+          psicologo_id: string
+          tarefas?: string | null
+          updated_at?: string
+        }
+        Update: {
+          arquivo_url?: string | null
+          conteudo?: string
+          created_at?: string
+          data_sessao?: string
+          duracao?: number
+          humor?: number | null
+          id?: string
+          intervencoes?: string | null
+          modalidade?: string
+          numero_sessao?: number | null
+          observacoes_proxima?: string | null
+          paciente_id?: string
+          psicologo_id?: string
+          tarefas?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evolucoes_paciente_id_fkey"
+            columns: ["paciente_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lancamentos: {
+        Row: {
+          created_at: string
+          data_pagamento: string | null
+          data_vencimento: string
+          descricao: string
+          forma_pagamento: string | null
+          id: string
+          observacoes: string | null
+          paciente_id: string | null
+          psicologo_id: string
+          status: string
+          updated_at: string
+          valor: number
+        }
+        Insert: {
+          created_at?: string
+          data_pagamento?: string | null
+          data_vencimento: string
+          descricao: string
+          forma_pagamento?: string | null
+          id?: string
+          observacoes?: string | null
+          paciente_id?: string | null
+          psicologo_id: string
+          status?: string
+          updated_at?: string
+          valor: number
+        }
+        Update: {
+          created_at?: string
+          data_pagamento?: string | null
+          data_vencimento?: string
+          descricao?: string
+          forma_pagamento?: string | null
+          id?: string
+          observacoes?: string | null
+          paciente_id?: string | null
+          psicologo_id?: string
+          status?: string
+          updated_at?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lancamentos_paciente_id_fkey"
+            columns: ["paciente_id"]
+            isOneToOne: false
+            referencedRelation: "pacientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pacientes: {
+        Row: {
+          como_conheceu: string | null
+          convenio: string | null
+          cpf: string | null
+          created_at: string
+          data_nascimento: string | null
+          email: string | null
+          endereco: string | null
+          id: string
+          lgpd_consentimento: boolean
+          nome: string
+          observacoes: string | null
+          psicologo_id: string
+          status: string
+          telefone: string | null
+          tipo_atendimento: string
+          ultimo_atendimento: string | null
+          updated_at: string
+          valor_sessao: number | null
+        }
+        Insert: {
+          como_conheceu?: string | null
+          convenio?: string | null
+          cpf?: string | null
+          created_at?: string
+          data_nascimento?: string | null
+          email?: string | null
+          endereco?: string | null
+          id?: string
+          lgpd_consentimento?: boolean
+          nome: string
+          observacoes?: string | null
+          psicologo_id: string
+          status?: string
+          telefone?: string | null
+          tipo_atendimento?: string
+          ultimo_atendimento?: string | null
+          updated_at?: string
+          valor_sessao?: number | null
+        }
+        Update: {
+          como_conheceu?: string | null
+          convenio?: string | null
+          cpf?: string | null
+          created_at?: string
+          data_nascimento?: string | null
+          email?: string | null
+          endereco?: string | null
+          id?: string
+          lgpd_consentimento?: boolean
+          nome?: string
+          observacoes?: string | null
+          psicologo_id?: string
+          status?: string
+          telefone?: string | null
+          tipo_atendimento?: string
+          ultimo_atendimento?: string | null
+          updated_at?: string
+          valor_sessao?: number | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          assinatura_url: string | null
+          chave_pix: string | null
+          created_at: string
+          crp: string | null
+          dias_atendimento: string[]
+          duracao_padrao: number
+          email: string | null
+          endereco: string | null
+          especialidade: string | null
+          hora_fim: string
+          hora_inicio: string
+          id: string
+          logo_url: string | null
+          nome: string
+          telefone: string | null
+          updated_at: string
+          valor_padrao: number
+        }
+        Insert: {
+          assinatura_url?: string | null
+          chave_pix?: string | null
+          created_at?: string
+          crp?: string | null
+          dias_atendimento?: string[]
+          duracao_padrao?: number
+          email?: string | null
+          endereco?: string | null
+          especialidade?: string | null
+          hora_fim?: string
+          hora_inicio?: string
+          id: string
+          logo_url?: string | null
+          nome?: string
+          telefone?: string | null
+          updated_at?: string
+          valor_padrao?: number
+        }
+        Update: {
+          assinatura_url?: string | null
+          chave_pix?: string | null
+          created_at?: string
+          crp?: string | null
+          dias_atendimento?: string[]
+          duracao_padrao?: number
+          email?: string | null
+          endereco?: string | null
+          especialidade?: string | null
+          hora_fim?: string
+          hora_inicio?: string
+          id?: string
+          logo_url?: string | null
+          nome?: string
+          telefone?: string | null
+          updated_at?: string
+          valor_padrao?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
