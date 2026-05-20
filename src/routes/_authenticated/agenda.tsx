@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { AgendamentoFormDialog } from "@/components/psiflow/AgendamentoFormDialog";
 import { fmtMoney, fmtTime } from "@/lib/format";
@@ -121,7 +120,3 @@ function Page() {
 function Stat({ label, value }: { label: string; value: any }) {
   return <div><div className="text-xs text-muted-foreground">{label}</div><div className="font-semibold text-base">{value}</div></div>;
 }
-
-function Badge_({ children, className }: any) { return <span className={`inline-flex px-2 py-0.5 rounded text-xs ${className}`}>{children}</span>; }
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const _ = Badge;
