@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { maskPhone } from "@/lib/format";
@@ -91,10 +90,10 @@ function Page() {
               {DIAS.map((d) => {
                 const on = (form.dias_atendimento ?? []).includes(d.v);
                 return (
-                  <label key={d.v} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md border cursor-pointer text-sm ${on ? "bg-primary text-primary-foreground border-primary" : "bg-background"}`}>
-                    <Checkbox checked={on} onCheckedChange={() => toggleDia(d.v)} className="hidden" />
+                  <button type="button" key={d.v} onClick={() => toggleDia(d.v)}
+                    className={`px-3 py-1.5 rounded-md border text-sm transition-colors ${on ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:bg-accent"}`}>
                     {d.l}
-                  </label>
+                  </button>
                 );
               })}
             </div>
