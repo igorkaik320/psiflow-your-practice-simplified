@@ -90,7 +90,7 @@ function Page() {
               <XAxis dataKey="mes" className="text-xs" />
               <YAxis className="text-xs" />
               <Tooltip formatter={(v: any) => fmtMoney(Number(v))} />
-              <Bar dataKey="valor" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="valor" fill="var(--color-primary)" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent></Card>
