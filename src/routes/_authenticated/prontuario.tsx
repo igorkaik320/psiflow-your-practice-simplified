@@ -9,6 +9,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { fmtDateTime, initials } from "@/lib/format";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { EvolucaoFormDialog } from "@/components/psiflow/EvolucaoFormDialog";
+import { TaskChecklist, parseTasks, serializeTasks } from "@/components/psiflow/TaskChecklist";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/prontuario")({ component: Page });
 
@@ -32,6 +34,13 @@ function Page() {
   const filteredPac = useMemo(() => pacientes.filter((p) => p.nome.toLowerCase().includes(q.toLowerCase())), [pacientes, q]);
   const filteredEvos = useMemo(() => selectedId ? evos.filter((e) => e.paciente_id === selectedId) : evos, [evos, selectedId]);
   const selectedPac = pacientes.find((p) => p.id === selectedId);
+
+  const updateTasks = async (evoId: string, newTasks: any[]) => {
+    const serialized = serializeTasks(newTasks);
+    setEvos((prev) => prev.map((e) => e.id === evoId ? { ...e, tarefas: serialized } : e));
+    const { error } = await supabase.from("evolucoes").update({ tarefas: serialized }).eq("id", evoId);
+    if (error) toast.error("Erro ao salvar tarefa");
+  };
 
   return (
     <div className="space-y-4 max-w-7xl mx-auto">
@@ -84,16 +93,27 @@ function Page() {
           )}
           {filteredEvos.map((e) => {
             const pac = pacientes.find((p) => p.id === e.paciente_id);
+            const tarefas = parseTasks(e.tarefas);
             return (
-              <Card key={e.id} className="shadow-soft cursor-pointer hover:shadow-elegant transition-shadow"
-                onClick={() => { setEditing(e); setOpen(true); }}>
-                <CardHeader className="pb-2"><CardTitle className="text-base flex items-center justify-between">
-                  <span>{pac?.nome ?? "—"}</span>
-                  <span className="text-xs font-normal text-muted-foreground">{fmtDateTime(e.data_sessao)}</span>
-                </CardTitle></CardHeader>
-                <CardContent className="text-sm space-y-1">
-                  <p className="line-clamp-3 whitespace-pre-wrap">{e.conteudo}</p>
-                  <div className="flex gap-2 pt-1">
+              <Card key={e.id} className="shadow-soft">
+                <CardHeader className="pb-2 cursor-pointer hover:bg-accent/30 rounded-t-lg"
+                  onClick={() => { setEditing(e); setOpen(true); }}>
+                  <CardTitle className="text-base flex items-center justify-between">
+                    <span>{pac?.nome ?? "—"}</span>
+                    <span className="text-xs font-normal text-muted-foreground">{fmtDateTime(e.data_sessao)}</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="text-sm space-y-3">
+                  <p className="whitespace-pre-wrap">{e.conteudo}</p>
+                  {e.intervencoes && <p className="text-muted-foreground"><strong className="text-foreground">Intervenções:</strong> {e.intervencoes}</p>}
+                  {tarefas.length > 0 && (
+                    <div>
+                      <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">Tarefas</div>
+                      <TaskChecklist value={tarefas} onChange={(v) => updateTasks(e.id, v)} readOnly />
+                    </div>
+                  )}
+                  {e.observacoes_proxima && <p className="text-muted-foreground"><strong className="text-foreground">Próxima sessão:</strong> {e.observacoes_proxima}</p>}
+                  <div className="flex gap-2 pt-1 flex-wrap">
                     <Badge variant="outline">{e.modalidade}</Badge>
                     <Badge variant="outline">{e.duracao}min</Badge>
                     {e.humor && <Badge variant="outline">Humor: {e.humor}/10</Badge>}
