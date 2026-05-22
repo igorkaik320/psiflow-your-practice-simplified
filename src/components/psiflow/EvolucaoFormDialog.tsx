@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth-context";
 import { toInputDateTime } from "@/lib/format";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { TaskChecklist, parseTasks, serializeTasks, type TaskItem } from "./TaskChecklist";
 
 export function EvolucaoFormDialog({ open, onOpenChange, onSaved, pacienteId, pacienteNome, evolucao }: {
   open: boolean; onOpenChange: (o: boolean) => void; onSaved: () => void;
@@ -18,6 +19,7 @@ export function EvolucaoFormDialog({ open, onOpenChange, onSaved, pacienteId, pa
   const { user } = useAuth();
   const [pacientes, setPacientes] = useState<any[]>([]);
   const [form, setForm] = useState<any>({});
+  const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [loading, setLoading] = useState(false);
   const set = (k: string, v: any) => setForm((f: any) => ({ ...f, [k]: v }));
 
@@ -30,6 +32,7 @@ export function EvolucaoFormDialog({ open, onOpenChange, onSaved, pacienteId, pa
       modalidade: "presencial", duracao: 50, humor: 5,
       conteudo: "", intervencoes: "", tarefas: "", observacoes_proxima: "",
     });
+    setTasks(parseTasks(evolucao?.tarefas));
   }, [open, evolucao, pacienteId]);
 
   const submit = async (e: React.FormEvent) => {
@@ -38,6 +41,7 @@ export function EvolucaoFormDialog({ open, onOpenChange, onSaved, pacienteId, pa
     setLoading(true);
     const payload = {
       ...form, psicologo_id: user.id,
+      tarefas: serializeTasks(tasks),
       data_sessao: new Date(form.data_sessao).toISOString(),
       duracao: Number(form.duracao) || 50,
       humor: Number(form.humor) || null,
@@ -90,7 +94,8 @@ export function EvolucaoFormDialog({ open, onOpenChange, onSaved, pacienteId, pa
           <div className="space-y-2"><Label>Intervenções utilizadas</Label>
             <Textarea rows={2} value={form.intervencoes || ""} onChange={(e) => set("intervencoes", e.target.value)} /></div>
           <div className="space-y-2"><Label>Tarefas para o paciente</Label>
-            <Textarea rows={2} value={form.tarefas || ""} onChange={(e) => set("tarefas", e.target.value)} /></div>
+            <TaskChecklist value={tasks} onChange={setTasks} />
+          </div>
           <div className="space-y-2"><Label>Observações para próxima sessão</Label>
             <Textarea rows={2} value={form.observacoes_proxima || ""} onChange={(e) => set("observacoes_proxima", e.target.value)} /></div>
           <DialogFooter>
