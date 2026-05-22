@@ -34,8 +34,9 @@ export function PacienteFormDialog({ open, onOpenChange, onSaved, paciente }: {
     if (!form.lgpd_consentimento) return toast.error("É necessário o consentimento LGPD");
     if (!user) return;
     setLoading(true);
-    const payload = { ...form, psicologo_id: user.id, valor_sessao: Number(form.valor_sessao) || 0 };
-    if (!payload.data_nascimento) delete payload.data_nascimento;
+    const { id, created_at, updated_at, ultimo_atendimento, ...rest } = form;
+    const payload: any = { ...rest, psicologo_id: user.id, valor_sessao: Number(form.valor_sessao) || 0 };
+    if (!payload.data_nascimento) payload.data_nascimento = null;
     const res = paciente?.id
       ? await supabase.from("pacientes").update(payload).eq("id", paciente.id)
       : await supabase.from("pacientes").insert(payload);

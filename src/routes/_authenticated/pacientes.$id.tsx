@@ -12,6 +12,7 @@ import { PacienteFormDialog } from "@/components/psiflow/PacienteFormDialog";
 import { EvolucaoFormDialog } from "@/components/psiflow/EvolucaoFormDialog";
 import { AgendamentoFormDialog } from "@/components/psiflow/AgendamentoFormDialog";
 import { LancamentoFormDialog } from "@/components/psiflow/LancamentoFormDialog";
+import { TaskChecklist, parseTasks, serializeTasks } from "@/components/psiflow/TaskChecklist";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/pacientes/$id")({ component: Page });
@@ -38,6 +39,12 @@ function Page() {
     setP(pac); setEvo(e ?? []); setAg(a ?? []); setFin(f ?? []);
   };
   useEffect(() => { load(); }, [id]);
+
+  const updateTasks = async (evoId: string, newTasks: any[]) => {
+    const serialized = serializeTasks(newTasks);
+    setEvo((prev) => prev.map((e) => e.id === evoId ? { ...e, tarefas: serialized } : e));
+    await supabase.from("evolucoes").update({ tarefas: serialized }).eq("id", evoId);
+  };
 
   const exportar = () => {
     const blob = new Blob([JSON.stringify({ paciente: p, evolucoes: evo, agendamentos: ag, lancamentos: fin }, null, 2)], { type: "application/json" });
@@ -125,20 +132,28 @@ function Page() {
             <Button size="sm" onClick={() => setEvoOpen(true)} className="bg-gradient-primary text-primary-foreground"><FilePlus className="h-4 w-4 mr-1" />Nova evolução</Button>
           </div>
           {evo.length === 0 && <Card><CardContent className="p-8 text-center text-muted-foreground">Sem evoluções registradas.</CardContent></Card>}
-          {evo.map((s) => (
-            <Card key={s.id} className="shadow-soft">
-              <CardHeader className="pb-2"><CardTitle className="text-base flex items-center justify-between">
-                <span>{fmtDateTime(s.data_sessao)} — {s.modalidade}</span>
-                <Badge variant="outline">{s.duracao}min</Badge>
-              </CardTitle></CardHeader>
-              <CardContent className="space-y-2 text-sm">
-                <p className="whitespace-pre-wrap">{s.conteudo}</p>
-                {s.intervencoes && <p><strong>Intervenções:</strong> {s.intervencoes}</p>}
-                {s.tarefas && <p><strong>Tarefas:</strong> {s.tarefas}</p>}
-                {s.observacoes_proxima && <p className="text-muted-foreground"><strong>Próxima:</strong> {s.observacoes_proxima}</p>}
-              </CardContent>
-            </Card>
-          ))}
+          {evo.map((s) => {
+            const tarefas = parseTasks(s.tarefas);
+            return (
+              <Card key={s.id} className="shadow-soft">
+                <CardHeader className="pb-2"><CardTitle className="text-base flex items-center justify-between">
+                  <span>{fmtDateTime(s.data_sessao)} — {s.modalidade}</span>
+                  <Badge variant="outline">{s.duracao}min</Badge>
+                </CardTitle></CardHeader>
+                <CardContent className="space-y-3 text-sm">
+                  <p className="whitespace-pre-wrap">{s.conteudo}</p>
+                  {s.intervencoes && <p><strong>Intervenções:</strong> {s.intervencoes}</p>}
+                  {tarefas.length > 0 && (
+                    <div>
+                      <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">Tarefas</div>
+                      <TaskChecklist value={tarefas} onChange={(v) => updateTasks(s.id, v)} readOnly />
+                    </div>
+                  )}
+                  {s.observacoes_proxima && <p className="text-muted-foreground"><strong>Próxima:</strong> {s.observacoes_proxima}</p>}
+                </CardContent>
+              </Card>
+            );
+          })}
         </TabsContent>
 
         <TabsContent value="agenda" className="space-y-3">
