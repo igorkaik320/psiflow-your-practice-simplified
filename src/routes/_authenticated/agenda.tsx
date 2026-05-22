@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { AgendamentoFormDialog } from "@/components/psiflow/AgendamentoFormDialog";
-import { fmtMoney, fmtTime, fmtDateTime } from "@/lib/format";
+import { fmtMoney, fmtTime } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/agenda")({ component: Page });
