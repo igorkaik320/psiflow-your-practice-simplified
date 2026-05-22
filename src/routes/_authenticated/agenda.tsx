@@ -136,8 +136,8 @@ function Page() {
 
       {view === "dia" && (
         <DayView date={anchor} items={items} pacientes={pacientes} statusColor={statusColor}
-          onSlotClick={(d) => { setEditing(null); setSlotDate(d); setOpen(true); }}
-          onItemClick={(i) => { setEditing(i); setOpen(true); }} />
+          onSlotClick={(d: Date) => { setEditing(null); setSlotDate(d); setOpen(true); }}
+          onItemClick={(i: any) => { setEditing(i); setOpen(true); }} />
       )}
 
       {view === "semana" && (
@@ -174,8 +174,8 @@ function Page() {
       {view === "mes" && (
         <MonthView monthAnchor={startOfMonth(anchor)} rangeStart={range.start} rangeEnd={range.end}
           items={items} pacientes={pacientes} statusColor={statusColor}
-          onDayClick={(d) => { const slot = new Date(d); slot.setHours(9, 0, 0, 0); setEditing(null); setSlotDate(slot); setOpen(true); }}
-          onItemClick={(i) => { setEditing(i); setOpen(true); }} />
+          onDayClick={(d: Date) => { const slot = new Date(d); slot.setHours(9, 0, 0, 0); setEditing(null); setSlotDate(slot); setOpen(true); }}
+          onItemClick={(i: any) => { setEditing(i); setOpen(true); }} />
       )}
 
       <Card className="p-4">
