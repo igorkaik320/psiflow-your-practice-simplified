@@ -73,16 +73,30 @@ function ReciboForm({ profile, pacientes }: any) {
   const [valor, setValor] = useState(0);
   const [data, setData] = useState(new Date().toISOString().slice(0, 10));
   const [referente, setReferente] = useState("Serviços de psicoterapia");
+  const [texto, setTexto] = useState("");
+  const [touched, setTouched] = useState(false);
+
+  const pac = pacientes.find((p: any) => p.id === pacienteId);
+  const merged = renderTemplate(profile?.template_recibo ?? "", {
+    paciente_nome: pac?.nome ?? "",
+    paciente_cpf: pac?.cpf ?? "",
+    paciente_cpf_inline: pac?.cpf ? `, CPF ${pac.cpf},` : "",
+    valor: fmtMoney(Number(valor) || 0),
+    valor_extenso: extenso(Number(valor) || 0),
+    data: fmtDate(data),
+    referente,
+    psicologo_nome: profile?.nome ?? "",
+    crp: profile?.crp ?? "",
+  });
+  useEffect(() => { if (!touched) setTexto(merged); }, [merged, touched]);
 
   const gerar = () => {
-    const pac = pacientes.find((p: any) => p.id === pacienteId);
     if (!pac) return toast.error("Selecione um paciente");
     const doc = new jsPDF();
     header(doc, profile, "RECIBO");
     doc.setFontSize(11);
     const valorNum = Number(valor);
-    const txt = `Recebi de ${pac.nome}${pac.cpf ? `, CPF ${pac.cpf},` : ""} a quantia de ${fmtMoney(valorNum)} (${extenso(valorNum)}), referente a ${referente}, prestados em ${fmtDate(data)}.`;
-    const lines = doc.splitTextToSize(txt, 170);
+    const lines = doc.splitTextToSize(texto, 170);
     doc.text(lines, 20, 60);
     doc.text(`Valor: ${fmtMoney(valorNum)}`, 20, 100);
     doc.text(`Data: ${fmtDate(data)}`, 20, 110);
@@ -110,6 +124,14 @@ function ReciboForm({ profile, pacientes }: any) {
         </div>
         <div className="space-y-2"><Label>Referente a</Label>
           <Input value={referente} onChange={(e) => setReferente(e.target.value)} /></div>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <Label>Texto do recibo (editável)</Label>
+            <button type="button" className="text-xs text-primary hover:underline" onClick={() => { setTouched(false); setTexto(merged); }}>Restaurar modelo</button>
+          </div>
+          <Textarea rows={5} value={texto} onChange={(e) => { setTouched(true); setTexto(e.target.value); }} />
+          <p className="text-xs text-muted-foreground">Edite o modelo padrão em <strong>Configurações → Modelos de documentos</strong>.</p>
+        </div>
         <Button onClick={gerar} className="w-full bg-gradient-primary text-primary-foreground">
           <FileDown className="h-4 w-4 mr-1" />Gerar PDF
         </Button>
@@ -120,16 +142,25 @@ function ReciboForm({ profile, pacientes }: any) {
 
 function DeclaracaoForm({ profile, pacientes }: any) {
   const [pacienteId, setPacienteId] = useState("");
-  const [texto, setTexto] = useState("Declaro para os devidos fins que o paciente está em atendimento psicoterápico nesta clínica desde [data], com frequência semanal.");
+  const [texto, setTexto] = useState("");
+  const [touched, setTouched] = useState(false);
+  const pac = pacientes.find((p: any) => p.id === pacienteId);
+  const merged = renderTemplate(profile?.template_declaracao ?? "", {
+    paciente_nome: pac?.nome ?? "",
+    paciente_cpf: pac?.cpf ?? "",
+    paciente_cpf_inline: pac?.cpf ? ` (CPF ${pac.cpf})` : "",
+    data: fmtDate(new Date()),
+    psicologo_nome: profile?.nome ?? "",
+    crp: profile?.crp ?? "",
+  });
+  useEffect(() => { if (!touched) setTexto(merged); }, [merged, touched]);
 
   const gerar = () => {
-    const pac = pacientes.find((p: any) => p.id === pacienteId);
     if (!pac) return toast.error("Selecione um paciente");
     const doc = new jsPDF();
     header(doc, profile, "DECLARAÇÃO");
     doc.setFontSize(11);
-    const intro = `Eu, ${profile?.nome ?? "—"}${profile?.crp ? `, CRP ${profile.crp}` : ""}, declaro que ${pac.nome}${pac.cpf ? ` (CPF ${pac.cpf})` : ""}`;
-    const lines = doc.splitTextToSize(`${intro} ${texto.replace(/^Declaro.*?que( o paciente)?/i, "").trim()}`, 170);
+    const lines = doc.splitTextToSize(texto, 170);
     doc.text(lines, 20, 60);
     doc.text(`${fmtDate(new Date())}`, 20, 200);
     doc.line(70, 230, 140, 230);
@@ -148,8 +179,13 @@ function DeclaracaoForm({ profile, pacientes }: any) {
             <SelectContent>{pacientes.map((p: any) => <SelectItem key={p.id} value={p.id}>{p.nome}</SelectItem>)}</SelectContent>
           </Select>
         </div>
-        <div className="space-y-2"><Label>Conteúdo da declaração</Label>
-          <Textarea rows={6} value={texto} onChange={(e) => setTexto(e.target.value)} /></div>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <Label>Conteúdo da declaração (editável)</Label>
+            <button type="button" className="text-xs text-primary hover:underline" onClick={() => { setTouched(false); setTexto(merged); }}>Restaurar modelo</button>
+          </div>
+          <Textarea rows={6} value={texto} onChange={(e) => { setTouched(true); setTexto(e.target.value); }} />
+        </div>
         <Button onClick={gerar} className="w-full bg-gradient-primary text-primary-foreground">
           <FileDown className="h-4 w-4 mr-1" />Gerar PDF
         </Button>
@@ -196,15 +232,27 @@ function AtestadoForm({ profile, pacientes }: any) {
   const [data, setData] = useState(new Date().toISOString().slice(0, 10));
   const [horaInicio, setHoraInicio] = useState("14:00");
   const [horaFim, setHoraFim] = useState("15:00");
+  const [texto, setTexto] = useState("");
+  const [touched, setTouched] = useState(false);
+  const pac = pacientes.find((p: any) => p.id === pacienteId);
+  const merged = renderTemplate(profile?.template_atestado ?? "", {
+    paciente_nome: pac?.nome ?? "",
+    paciente_cpf: pac?.cpf ?? "",
+    paciente_cpf_inline: pac?.cpf ? `, CPF ${pac.cpf},` : "",
+    data: fmtDate(data),
+    hora_inicio: horaInicio,
+    hora_fim: horaFim,
+    psicologo_nome: profile?.nome ?? "",
+    crp: profile?.crp ?? "",
+  });
+  useEffect(() => { if (!touched) setTexto(merged); }, [merged, touched]);
 
   const gerar = () => {
-    const pac = pacientes.find((p: any) => p.id === pacienteId);
     if (!pac) return toast.error("Selecione um paciente");
     const doc = new jsPDF();
     header(doc, profile, "ATESTADO DE COMPARECIMENTO");
     doc.setFontSize(11);
-    const txt = `Atesto, para os devidos fins, que ${pac.nome}${pac.cpf ? `, CPF ${pac.cpf},` : ""} compareceu a esta clínica para atendimento psicológico no dia ${fmtDate(data)}, no horário das ${horaInicio} às ${horaFim}.`;
-    const lines = doc.splitTextToSize(txt, 170);
+    const lines = doc.splitTextToSize(texto, 170);
     doc.text(lines, 20, 60);
     doc.text(`${fmtDate(new Date())}`, 20, 200);
     doc.line(70, 230, 140, 230);
@@ -230,6 +278,13 @@ function AtestadoForm({ profile, pacientes }: any) {
             <Input type="time" value={horaInicio} onChange={(e) => setHoraInicio(e.target.value)} /></div>
           <div className="space-y-2"><Label>Fim</Label>
             <Input type="time" value={horaFim} onChange={(e) => setHoraFim(e.target.value)} /></div>
+        </div>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <Label>Texto do atestado (editável)</Label>
+            <button type="button" className="text-xs text-primary hover:underline" onClick={() => { setTouched(false); setTexto(merged); }}>Restaurar modelo</button>
+          </div>
+          <Textarea rows={5} value={texto} onChange={(e) => { setTouched(true); setTexto(e.target.value); }} />
         </div>
         <Button onClick={gerar} className="w-full bg-gradient-primary text-primary-foreground">
           <FileDown className="h-4 w-4 mr-1" />Gerar PDF
@@ -262,7 +317,14 @@ function RelatorioForm({ profile, pacientes }: any) {
       if (y + lines.length * 5 > 270) { doc.addPage(); y = 25; }
       doc.text(lines, 20, y); y += lines.length * 5 + 6;
     };
-    block("Identificação", `Nome: ${pac.nome}${pac.cpf ? `\nCPF: ${pac.cpf}` : ""}\nFinalidade: ${finalidade}`);
+    const ident = renderTemplate(profile?.template_relatorio_identificacao ?? "Nome: {paciente_nome}\nCPF: {paciente_cpf}\nFinalidade: {finalidade}", {
+      paciente_nome: pac.nome,
+      paciente_cpf: pac.cpf ?? "—",
+      finalidade,
+      psicologo_nome: profile?.nome ?? "",
+      crp: profile?.crp ?? "",
+    });
+    block("Identificação", ident);
     block("1. Demanda apresentada", demanda);
     block("2. Histórico clínico", historico);
     block("3. Procedimentos e avaliação", avaliacao);
