@@ -75,9 +75,9 @@ function PacientesPage() {
               </tr>
             </thead>
             <tbody>
-              {loading && <tr><td colSpan={5} className="p-6 text-center text-muted-foreground">Carregando...</td></tr>}
+              {loading && <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">Carregando...</td></tr>}
               {!loading && filtered.length === 0 && (
-                <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">Nenhum paciente encontrado.</td></tr>
+                <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">Nenhum paciente encontrado.</td></tr>
               )}
               {filtered.map((p) => (
                 <tr key={p.id} className="border-t hover:bg-accent/30 transition-colors">
@@ -94,6 +94,11 @@ function PacientesPage() {
                     <Badge variant={p.status === "ativo" ? "default" : "secondary"} className={p.status === "ativo" ? "bg-success text-success-foreground" : ""}>
                       {p.status}
                     </Badge>
+                  </td>
+                  <td className="p-3">
+                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditPaciente(p); }}>
+                      <Pencil className="h-4 w-4" />
+                    </Button>
                   </td>
                 </tr>
               ))}
