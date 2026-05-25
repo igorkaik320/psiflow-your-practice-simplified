@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -19,6 +19,7 @@ function PacientesPage() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("todos");
   const [open, setOpen] = useState(false);
+  const [editPaciente, setEditPaciente] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
@@ -70,12 +71,13 @@ function PacientesPage() {
                 <th className="text-left p-3 font-medium hidden md:table-cell">Telefone</th>
                 <th className="text-left p-3 font-medium hidden lg:table-cell">Último atendimento</th>
                 <th className="text-left p-3 font-medium">Status</th>
+                <th className="text-left p-3 font-medium w-10"></th>
               </tr>
             </thead>
             <tbody>
-              {loading && <tr><td colSpan={5} className="p-6 text-center text-muted-foreground">Carregando...</td></tr>}
+              {loading && <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">Carregando...</td></tr>}
               {!loading && filtered.length === 0 && (
-                <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">Nenhum paciente encontrado.</td></tr>
+                <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">Nenhum paciente encontrado.</td></tr>
               )}
               {filtered.map((p) => (
                 <tr key={p.id} className="border-t hover:bg-accent/30 transition-colors">
@@ -93,6 +95,11 @@ function PacientesPage() {
                       {p.status}
                     </Badge>
                   </td>
+                  <td className="p-3">
+                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditPaciente(p); }}>
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -101,6 +108,7 @@ function PacientesPage() {
       </Card>
 
       <PacienteFormDialog open={open} onOpenChange={setOpen} onSaved={load} />
+      <PacienteFormDialog open={!!editPaciente} onOpenChange={(o) => { if (!o) setEditPaciente(null); }} onSaved={load} paciente={editPaciente} />
     </div>
   );
 }
