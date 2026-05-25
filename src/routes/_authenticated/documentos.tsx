@@ -68,6 +68,11 @@ function footer(doc: jsPDF, profile: any) {
   doc.text(`Emitido por ${profile?.nome ?? ""} via PsiFlow — ${fmtDate(new Date())}`, 105, 285, { align: "center" });
 }
 
+function renderTemplate(tpl: string, vars: Record<string, string>): string {
+  const src = (tpl ?? "").replace(/\\n/g, "\n");
+  return src.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ""));
+}
+
 function ReciboForm({ profile, pacientes }: any) {
   const [pacienteId, setPacienteId] = useState("");
   const [valor, setValor] = useState(0);
