@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { maskPhone } from "@/lib/format";
@@ -45,6 +46,10 @@ function Page() {
       hora_inicio: form.hora_inicio || "08:00",
       hora_fim: form.hora_fim || "20:00",
       dias_atendimento: form.dias_atendimento ?? ["seg", "ter", "qua", "qui", "sex"],
+      template_recibo: form.template_recibo ?? "",
+      template_declaracao: form.template_declaracao ?? "",
+      template_atestado: form.template_atestado ?? "",
+      template_relatorio_identificacao: form.template_relatorio_identificacao ?? "",
     };
     const { error } = await supabase.from("profiles").update(payload).eq("id", user.id);
     setLoading(false);
@@ -105,6 +110,23 @@ function Page() {
         {loading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Save className="h-4 w-4 mr-1" />}
         Salvar configurações
       </Button>
+
+      <Card className="shadow-soft"><CardHeader><CardTitle>Modelos de documentos</CardTitle></CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-xs text-muted-foreground">
+            Placeholders disponíveis: <code>{"{paciente_nome}"}</code>, <code>{"{paciente_cpf}"}</code>, <code>{"{paciente_cpf_inline}"}</code> (vira ", CPF xxx," se houver), <code>{"{valor}"}</code>, <code>{"{valor_extenso}"}</code>, <code>{"{data}"}</code>, <code>{"{referente}"}</code>, <code>{"{hora_inicio}"}</code>, <code>{"{hora_fim}"}</code>, <code>{"{finalidade}"}</code>, <code>{"{psicologo_nome}"}</code>, <code>{"{crp}"}</code>.
+          </p>
+          <div className="space-y-2"><Label>Modelo — Recibo</Label>
+            <Textarea rows={4} value={form.template_recibo ?? ""} onChange={(e) => set("template_recibo", e.target.value)} /></div>
+          <div className="space-y-2"><Label>Modelo — Declaração</Label>
+            <Textarea rows={4} value={form.template_declaracao ?? ""} onChange={(e) => set("template_declaracao", e.target.value)} /></div>
+          <div className="space-y-2"><Label>Modelo — Atestado</Label>
+            <Textarea rows={4} value={form.template_atestado ?? ""} onChange={(e) => set("template_atestado", e.target.value)} /></div>
+          <div className="space-y-2"><Label>Modelo — Identificação do Relatório</Label>
+            <Textarea rows={4} value={form.template_relatorio_identificacao ?? ""} onChange={(e) => set("template_relatorio_identificacao", e.target.value)} /></div>
+          <p className="text-xs text-muted-foreground">Use o botão <strong>Salvar configurações</strong> acima para gravar as alterações nos modelos.</p>
+        </CardContent>
+      </Card>
     </form>
   );
 }
