@@ -108,6 +108,7 @@ function PacientesPage() {
       </Card>
 
       <PacienteFormDialog open={open} onOpenChange={setOpen} onSaved={load} />
+      <PacienteFormDialog open={!!editPaciente} onOpenChange={(o) => { if (!o) setEditPaciente(null); }} onSaved={load} paciente={editPaciente} />
     </div>
   );
 }
