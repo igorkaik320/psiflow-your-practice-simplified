@@ -19,6 +19,7 @@ function PacientesPage() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("todos");
   const [open, setOpen] = useState(false);
+  const [editPaciente, setEditPaciente] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
