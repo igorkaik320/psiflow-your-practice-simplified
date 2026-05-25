@@ -71,6 +71,7 @@ function PacientesPage() {
                 <th className="text-left p-3 font-medium hidden md:table-cell">Telefone</th>
                 <th className="text-left p-3 font-medium hidden lg:table-cell">Último atendimento</th>
                 <th className="text-left p-3 font-medium">Status</th>
+                <th className="text-left p-3 font-medium w-10"></th>
               </tr>
             </thead>
             <tbody>
